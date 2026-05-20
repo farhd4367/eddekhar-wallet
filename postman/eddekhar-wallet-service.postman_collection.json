@@ -1,0 +1,3446 @@
+{
+  "info": {
+    "name": "Eddekhar Wallet Service \u2014 Full Test Suite",
+    "_postman_id": "eddekhar-wallet-service-v1",
+    "description": "Complete API test collection for Eddekhar Wallet Service.\n\n**Setup:**\n1. Create environment with variable `base_url = http://localhost:8000`\n2. Run 'Login as Admin' to populate `admin_token`\n3. Run 'Login as User' to populate `user_token`\n4. Run 'Create API Key' to populate `api_key_id` and `api_key_secret`\n5. Run folders in order for a full E2E test\n\n**HMAC Auth:** Payroll and Bank callback requests auto-generate X-API-Key-ID, X-Timestamp, X-Signature headers using the pre-request script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "api_key_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "api_key_secret",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "api_key_uuid",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employee_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "salary_wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "savings_wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "withdrawal_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "my_wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "my_savings_wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "my_withdrawal_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Service Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 or 503\", () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));",
+                  "pm.test(\"Has status field\", () => pm.expect(pm.response.json()).to.have.property('status'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eddekhar.com\",\n  \"password\": \"Admin@123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Login with admin credentials. Saves admin_token to environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has access_token\", () => pm.expect(pm.response.json()).to.have.property('access_token'));",
+                  "pm.environment.set('admin_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ahmed.user@eddekhar.com\",\n  \"password\": \"User@123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Login with user credentials. Saves user_token to environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set('user_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login \u2014 Wrong Password (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eddekhar.com\",\n  \"password\": \"wrongpassword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login \u2014 Inactive User (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"inactive@example.com\",\n  \"password\": \"User@123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has user data\", () => pm.expect(pm.response.json().data).to.have.property('email'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout (Current Device)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout All Devices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout-all"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Access Protected Route Without Token (Expect 401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Sanctum Bearer token authentication for Admin and User roles"
+    },
+    {
+      "name": "Admin \u2014 Users",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create User (No Employee Link)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"testuser@example.com\",\n  \"password\": \"Secure@123!\",\n  \"password_confirmation\": \"Secure@123!\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set('user_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create User Linked to Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Linked User\",\n  \"email\": \"linked@example.com\",\n  \"password\": \"Secure@123!\",\n  \"password_confirmation\": \"Secure@123!\",\n  \"role\": \"user\",\n  \"employee_id\": \"{{employee_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set('user_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create User \u2014 Duplicate Email (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dupe\",\n  \"email\": \"testuser@example.com\",\n  \"password\": \"Secure@123!\",\n  \"password_confirmation\": \"Secure@123!\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{user_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users/{{user_id}}/deactivate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{user_id}}",
+                "deactivate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users/{{user_id}}/activate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "{{user_id}}",
+                "activate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Regular User Cannot Access Admin Routes (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Admin user management \u2014 requires admin Bearer token"
+    },
+    {
+      "name": "Admin \u2014 API Keys",
+      "item": [
+        {
+          "name": "Create API Key (Payroll Integration)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/api-keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "api-keys"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Payroll Provider\",\n  \"permissions\": [\n    \"payroll:write\"\n  ],\n  \"description\": \"Key for payroll webhook integration\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Returns secret ONCE \u2014 save it immediately to environment"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "// Save to collection variables (always available)",
+                  "pm.collectionVariables.set('api_key_id',     d.key_id);",
+                  "pm.collectionVariables.set('api_key_secret', d.key_secret);",
+                  "pm.collectionVariables.set('api_key_uuid',   d.data.id);",
+                  "// Also save to environment variables if an environment is active",
+                  "try {",
+                  "    pm.environment.set('api_key_id',     d.key_id);",
+                  "    pm.environment.set('api_key_secret', d.key_secret);",
+                  "    pm.environment.set('api_key_uuid',   d.data.id);",
+                  "} catch(e) {}",
+                  "console.log('API Key saved. key_id:', d.key_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create API Key (Bank Integration)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/api-keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "api-keys"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bank Integration\",\n  \"permissions\": [\n    \"bank:callback\"\n  ],\n  \"description\": \"Key for bank callback\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set('bank_api_key_id', pm.response.json().data.key_id);",
+                  "pm.environment.set('bank_api_key_secret', pm.response.json().data.secret);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List API Keys",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/api-keys",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "api-keys"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke API Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/api-keys/{{api_key_uuid}}/revoke",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "api-keys",
+                "{{api_key_uuid}}",
+                "revoke"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rotate API Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/api-keys/{{api_key_uuid}}/rotate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "api-keys",
+                "{{api_key_uuid}}",
+                "rotate"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns new secret\", () => pm.expect(pm.response.json().data).to.have.property('secret'));",
+                  "pm.environment.set('api_key_secret', pm.response.json().data.secret);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin \u2014 Employees",
+      "item": [
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Mohammed\",\n  \"last_name\": \"Al-Zahrani\",\n  \"email\": \"m.alzahrani@example.com\",\n  \"department\": \"Finance\",\n  \"position\": \"Accountant\",\n  \"base_salary\": 12000,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set('employee_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Employee \u2014 Duplicate Email (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Dup\",\n  \"email\": \"m.alzahrani@example.com\",\n  \"department\": \"HR\",\n  \"base_salary\": 5000,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Employees (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees?per_page=10&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees?per_page=10&page=1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter Employees by Status (Active)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees?status=active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees?status=active"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has wallets\", () => pm.expect(pm.response.json().data).to.have.property('wallets'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Suspend Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"suspended\",\n  \"reason\": \"Temporary suspension for review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reactivate Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Non-Existent Employee (Expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin \u2014 Wallets",
+      "item": [
+        {
+          "name": "List Employee Wallets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}",
+                "wallets"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data.length > 0) pm.environment.set('salary_wallet_id', data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Savings Wallet for Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}",
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"savings\",\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set('savings_wallet_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Duplicate Wallet Type (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/employees/{{employee_id}}/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employee_id}}",
+                "wallets"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"salary\",\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Wallet with Available Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has available_balance\", () => pm.expect(pm.response.json().data).to.have.property('available_balance'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin \u2014 Transaction History",
+      "item": [
+        {
+          "name": "Get Wallet Transactions (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}/transactions?per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}",
+                "transactions?per_page=10"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has meta\", () => pm.expect(pm.response.json()).to.have.property('meta'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter Transactions by Type (credit)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}/transactions?type=credit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}",
+                "transactions?type=credit"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter Transactions by Date Range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}/transactions?from=2024-01-01&to=2099-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}",
+                "transactions?from=2024-01-01&to=2099-12-31"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin \u2014 Transfers",
+      "item": [
+        {
+          "name": "Transfer Between Wallets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{salary_wallet_id}}\",\n  \"to_wallet_id\": \"{{savings_wallet_id}}\",\n  \"amount\": 500,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Status completed\", () => pm.expect(pm.response.json().data.status).to.equal('completed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer \u2014 Insufficient Balance (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{salary_wallet_id}}\",\n  \"to_wallet_id\": \"{{savings_wallet_id}}\",\n  \"amount\": 9999999,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer \u2014 Currency Mismatch (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{salary_wallet_id}}\",\n  \"to_wallet_id\": \"{{savings_wallet_id}}\",\n  \"amount\": 100,\n  \"currency\": \"USD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Idempotent Transfer (Same Key = Same Result)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "transfer-idem-key-001"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{salary_wallet_id}}\",\n  \"to_wallet_id\": \"{{savings_wallet_id}}\",\n  \"amount\": 100,\n  \"currency\": \"SAR\",\n  \"idempotency_key\": \"transfer-idem-key-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin \u2014 Withdrawals",
+      "item": [
+        {
+          "name": "Initiate Withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}/withdrawals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}",
+                "withdrawals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"currency\": \"SAR\",\n  \"bank_account_details\": {\n    \"iban\": \"SA0380000000608010167519\",\n    \"name\": \"Mohammed Al-Zahrani\",\n    \"bank_code\": \"RIBL\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 202\", () => pm.response.to.have.status(202));",
+                  "pm.environment.set('withdrawal_id', pm.response.json().data.id);",
+                  "pm.environment.set('bank_reference', pm.response.json().data.id + '-bank');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Withdrawal \u2014 Insufficient Balance (Expect 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/wallets/{{salary_wallet_id}}/withdrawals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "wallets",
+                "{{salary_wallet_id}}",
+                "withdrawals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 9999999,\n  \"currency\": \"SAR\",\n  \"bank_account_details\": {\n    \"iban\": \"SA0380000000608010167519\",\n    \"name\": \"Test\",\n    \"bank_code\": \"RIBL\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validation Error\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Withdrawal Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/admin/withdrawals/{{withdrawal_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "withdrawals",
+                "{{withdrawal_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payroll Webhooks (HMAC Auth)",
+      "item": [
+        {
+          "name": "Onboard New Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-ONBOARD-001\",\n  \"event_type\": \"employee_onboarding\",\n  \"payload\": {\n    \"first_name\": \"Khalid\",\n    \"last_name\": \"Al-Otaibi\",\n    \"email\": \"khalid.new@example.com\",\n    \"department\": \"Operations\",\n    \"position\": \"Manager\",\n    \"base_salary\": 14000,\n    \"currency\": \"SAR\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requires X-API-Key-ID + X-Timestamp + X-Signature headers. Set api_key_id and api_key_secret in environment."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 or 200\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate Onboarding Event (Idempotent \u2014 Expect 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-ONBOARD-001\",\n  \"event_type\": \"employee_onboarding\",\n  \"payload\": {\n    \"first_name\": \"Khalid\",\n    \"last_name\": \"Al-Otaibi\",\n    \"email\": \"khalid.new@example.com\",\n    \"department\": \"Operations\",\n    \"position\": \"Manager\",\n    \"base_salary\": 14000,\n    \"currency\": \"SAR\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Salary Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-SALARY-MAY-001\",\n  \"event_type\": \"salary_run\",\n  \"payload\": {\n    \"employee_id\": \"{{employee_id}}\",\n    \"amount\": 12000,\n    \"currency\": \"SAR\",\n    \"period\": \"2025-05\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Employee Status Update (Suspend)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-STATUS-001\",\n  \"event_type\": \"employee_status_update\",\n  \"payload\": {\n    \"employee_id\": \"{{employee_id}}\",\n    \"status\": \"inactive\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Salary Run for Inactive Employee (Skipped)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-SALARY-SKIP-001\",\n  \"event_type\": \"salary_run\",\n  \"payload\": {\n    \"employee_id\": \"{{employee_id}}\",\n    \"amount\": 12000,\n    \"currency\": \"SAR\",\n    \"period\": \"2025-06\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook \u2014 Invalid Signature (Expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-API-Key-ID",
+                "value": "{{api_key_id}}"
+              },
+              {
+                "key": "X-Timestamp",
+                "value": "1000000"
+              },
+              {
+                "key": "X-Signature",
+                "value": "invalidsignature"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/payroll",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "webhooks",
+                "payroll"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"EVT-BAD-001\",\n  \"event_type\": \"salary_run\",\n  \"payload\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "External payroll provider webhooks secured with HMAC-SHA256 + timestamp"
+    },
+    {
+      "name": "Bank Callbacks (HMAC Auth)",
+      "item": [
+        {
+          "name": "Bank Callback \u2014 Success",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/callbacks/bank",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "callbacks",
+                "bank"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_reference\": \"BANK-REF-12345\",\n  \"status\": \"success\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Bank confirms successful withdrawal. Debits balance, releases reservation."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bank Callback \u2014 Failure (Funds Released)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/callbacks/bank",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "callbacks",
+                "bank"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_reference\": \"BANK-REF-FAILED\",\n  \"status\": \"failure\",\n  \"failure_reason\": \"Insufficient funds at bank\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate Bank Callback (Idempotent \u2014 Expect 200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/callbacks/bank",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "callbacks",
+                "bank"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_reference\": \"BANK-REF-12345\",\n  \"status\": \"success\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Collection variables take priority (freshest \u2014 saved by Create API Key script)",
+                  "const keyId     = pm.collectionVariables.get('api_key_id')     || pm.environment.get('api_key_id')     || '';",
+                  "const rawSecret = pm.collectionVariables.get('api_key_secret') || pm.environment.get('api_key_secret') || '';",
+                  "",
+                  "if (!keyId)     { console.error('ERROR: api_key_id is not set. Run Create API Key first.'); }",
+                  "if (!rawSecret) { console.error('ERROR: api_key_secret is not set. Run Create API Key first.'); }",
+                  "",
+                  "const timestamp = Math.floor(Date.now() / 1000).toString();",
+                  "const method    = pm.request.method.toUpperCase();",
+                  "",
+                  "// Strip leading slash to match Laravel's $request->path() (e.g. \"api/v1/webhooks/payroll\")",
+                  "const urlPath   = pm.request.url.getPath().replace(/^\\//, '');",
+                  "",
+                  "const bodyRaw      = (pm.request.body && pm.request.body.raw) ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(bodyRaw);",
+                  "",
+                  "const bodyHash = CryptoJS.SHA256(resolvedBody).toString(CryptoJS.enc.Hex);",
+                  "const payload  = `${method}\\n${urlPath}\\n${timestamp}\\n${bodyHash}`;",
+                  "const sig      = CryptoJS.HmacSHA256(payload, rawSecret);",
+                  "const sigB64   = CryptoJS.enc.Base64.stringify(sig);",
+                  "",
+                  "pm.request.headers.upsert({ key: 'X-API-Key-ID', value: keyId });",
+                  "pm.request.headers.upsert({ key: 'X-Timestamp',  value: timestamp });",
+                  "pm.request.headers.upsert({ key: 'X-Signature',  value: sigB64 });",
+                  "",
+                  "console.log('Signed | key_id:', keyId, '| path:', urlPath, '| timestamp:', timestamp);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Bank provider async callbacks secured with HMAC-SHA256 + timestamp"
+    },
+    {
+      "name": "User \u2014 Wallet Self-Service",
+      "item": [
+        {
+          "name": "Get Wallet Summary Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "wallets"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has summary_by_currency\", () => pm.expect(pm.response.json().data).to.have.property('summary_by_currency'));",
+                  "if (pm.response.json().data.wallets && pm.response.json().data.wallets.length > 0) {",
+                  "    pm.environment.set('my_wallet_id', pm.response.json().data.wallets[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View Own Wallet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/wallets/{{my_wallet_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "wallets",
+                "{{my_wallet_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has available_balance\", () => pm.expect(pm.response.json().data).to.have.property('available_balance'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Access Another User's Wallet (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/wallets/{{salary_wallet_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "wallets",
+                "{{salary_wallet_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View Own Wallet Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/wallets/{{my_wallet_id}}/transactions?per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "wallets",
+                "{{my_wallet_id}}",
+                "transactions?per_page=10"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Authenticated user self-service wallet operations with strict ownership enforcement"
+    },
+    {
+      "name": "User \u2014 Transfers",
+      "item": [
+        {
+          "name": "Transfer Between Own Wallets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{my_wallet_id}}\",\n  \"to_wallet_id\": \"{{my_savings_wallet_id}}\",\n  \"amount\": 200,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transfer to Another User's Wallet (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/transfers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "transfers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_wallet_id\": \"{{my_wallet_id}}\",\n  \"to_wallet_id\": \"{{salary_wallet_id}}\",\n  \"amount\": 100,\n  \"currency\": \"SAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User \u2014 Withdrawals",
+      "item": [
+        {
+          "name": "Initiate Withdrawal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/wallets/{{my_wallet_id}}/withdrawals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "wallets",
+                "{{my_wallet_id}}",
+                "withdrawals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500,\n  \"currency\": \"SAR\",\n  \"bank_account_details\": {\n    \"iban\": \"SA0380000000608010167519\",\n    \"name\": \"Ahmed Al-Rashid\",\n    \"bank_code\": \"RIBL\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Status is reserved\", () => pm.expect(pm.response.json().data.status).to.equal('reserved'));",
+                  "pm.environment.set('my_withdrawal_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Own Withdrawal Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/withdrawals/{{my_withdrawal_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "withdrawals",
+                "{{my_withdrawal_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User \u2014 Profile",
+      "item": [
+        {
+          "name": "Get Own Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "profile"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has email\", () => pm.expect(pm.response.json().data).to.have.property('email'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

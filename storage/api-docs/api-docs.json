@@ -1,0 +1,1427 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Eddekhar Wallet Service API",
+        "description": "Production-grade Employee Wallet & Payroll Integration API. All monetary values use decimal(20,2) precision. All IDs are UUIDs.",
+        "contact": {
+            "email": "api@eddekhar.com"
+        },
+        "license": {
+            "name": "MIT"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/api/v1/admin/api-keys": {
+            "get": {
+                "tags": [
+                    "Admin — API Keys"
+                ],
+                "summary": "List all API keys",
+                "operationId": "748227d1ca07755150a17b6b0964ea33",
+                "responses": {
+                    "200": {
+                        "description": "API key list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin — API Keys"
+                ],
+                "summary": "Create a new API key (HMAC secret returned once)",
+                "operationId": "e3b9423363c8d8d209d09b63d4d5c1b4",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Payroll Provider Integration"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "permissions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "payroll:write",
+                                            "bank:callback"
+                                        ]
+                                    },
+                                    "expires_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "API key created — save the key_secret immediately"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/api-keys/{uuid}/revoke": {
+            "post": {
+                "tags": [
+                    "Admin — API Keys"
+                ],
+                "summary": "Revoke an API key",
+                "operationId": "17353ba1c4409d1135c7f7c6efbb5c71",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Key revoked"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/api-keys/{uuid}/rotate": {
+            "post": {
+                "tags": [
+                    "Admin — API Keys"
+                ],
+                "summary": "Rotate API key secret — new secret returned once",
+                "operationId": "12f4ffa3e64228c479ce2b17c9c0f45b",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New secret issued"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/users": {
+            "get": {
+                "tags": [
+                    "Admin — Users"
+                ],
+                "summary": "List all users",
+                "operationId": "437ceb23d67b89b680b3e7054665aa3a",
+                "parameters": [
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "user"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated user list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin — Users"
+                ],
+                "summary": "Create a new user account",
+                "operationId": "ce7d1444183da354826b4c7cdec1bd59",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "admin",
+                                            "user"
+                                        ]
+                                    },
+                                    "employee_id": {
+                                        "description": "Link to an employee profile",
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User created"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/users/{uuid}": {
+            "get": {
+                "tags": [
+                    "Admin — Users"
+                ],
+                "summary": "Get a single user",
+                "operationId": "2fa2999901db75f6d34824e9918ed9b1",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User details"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/users/{uuid}/deactivate": {
+            "patch": {
+                "tags": [
+                    "Admin — Users"
+                ],
+                "summary": "Deactivate a user account",
+                "operationId": "df40932323400bb7ba864e42bbc241c9",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User deactivated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/admin/users/{uuid}/activate": {
+            "patch": {
+                "tags": [
+                    "Admin — Users"
+                ],
+                "summary": "Activate a user account",
+                "operationId": "63292036b1859e2fc87dfc2cbeff50c3",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User activated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login — obtain an API bearer token",
+                "operationId": "9d0bb5c770cbec19b0b9566606ef4adb",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "example": "my-app"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Token issued"
+                    },
+                    "422": {
+                        "description": "Invalid credentials"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout — revoke current token",
+                "operationId": "3a27a9e02ceb521eb3f98c8d2394aef9",
+                "responses": {
+                    "200": {
+                        "description": "Logged out"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/logout-all": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout from all devices",
+                "operationId": "afe5fcc3199730bf8caf978b67c6a0c0",
+                "responses": {
+                    "200": {
+                        "description": "All sessions revoked"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get current authenticated user",
+                "operationId": "7edb820901b8b3a880fc4d7a0a7290fb",
+                "responses": {
+                    "200": {
+                        "description": "Current user details"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/wallets/{walletId}/withdrawals": {
+            "post": {
+                "tags": [
+                    "Bank Withdrawals"
+                ],
+                "summary": "Initiate a bank withdrawal",
+                "operationId": "644f900ddc11c467949f66b18279011d",
+                "parameters": [
+                    {
+                        "name": "walletId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "amount",
+                                    "bank_account_details"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "number",
+                                        "example": 1000
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "SAR"
+                                    },
+                                    "bank_account_details": {
+                                        "properties": {
+                                            "iban": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "bank_code": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Withdrawal initiated — funds reserved"
+                    },
+                    "422": {
+                        "description": "Insufficient balance"
+                    }
+                }
+            }
+        },
+        "/api/v1/withdrawals/{id}": {
+            "get": {
+                "tags": [
+                    "Bank Withdrawals"
+                ],
+                "summary": "Get withdrawal status",
+                "operationId": "c87e4054d28f29a84ed1972923607c28",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Withdrawal details"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/v1/bank/callback": {
+            "post": {
+                "tags": [
+                    "Bank Withdrawals"
+                ],
+                "summary": "Receive async callback from bank provider",
+                "operationId": "0cdeb43da48dbc4b5cef28ce957905a9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "bank_reference",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "bank_reference": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "success",
+                                            "failure"
+                                        ]
+                                    },
+                                    "failure_reason": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Callback processed"
+                    }
+                }
+            }
+        },
+        "/api/v1/employees": {
+            "get": {
+                "tags": [
+                    "Employees"
+                ],
+                "summary": "List employees with filtering and pagination",
+                "operationId": "326f2e86fa40a9ba88b1cb5f2d4b62b8",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "inactive",
+                                "suspended"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "department",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated list of employees"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Employees"
+                ],
+                "summary": "Create a new employee",
+                "operationId": "4a10b3ada27736863f2586c56b9c19ec",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "first_name",
+                                    "last_name",
+                                    "email",
+                                    "base_salary"
+                                ],
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string"
+                                    },
+                                    "last_name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "base_salary": {
+                                        "type": "number"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "SAR"
+                                    },
+                                    "department": {
+                                        "type": "string"
+                                    },
+                                    "position": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Employee created"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/v1/employees/{id}": {
+            "get": {
+                "tags": [
+                    "Employees"
+                ],
+                "summary": "Get a single employee",
+                "operationId": "b7cb6100cedcac60d8c23d3f9d7c3251",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Employee details"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        },
+        "/api/v1/employees/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Employees"
+                ],
+                "summary": "Update employee status",
+                "operationId": "1f107d8fd9bfa78e262dbfb6d510b49e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "inactive",
+                                            "suspended"
+                                        ]
+                                    },
+                                    "reason": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status updated"
+                    }
+                }
+            }
+        },
+        "/api/v1/health": {
+            "get": {
+                "tags": [
+                    "Health"
+                ],
+                "summary": "Service health check",
+                "operationId": "08446b2131153d4d904a591df15d8495",
+                "responses": {
+                    "200": {
+                        "description": "Service is healthy"
+                    },
+                    "503": {
+                        "description": "Service degraded"
+                    }
+                }
+            }
+        },
+        "/api/v1/payroll/webhook": {
+            "post": {
+                "tags": [
+                    "Payroll"
+                ],
+                "summary": "Ingest a payroll provider event",
+                "description": "Idempotent. Duplicate event_id values are safely ignored.",
+                "operationId": "f1efce6a3bf37c2fa35e8233160c76ad",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "event_id",
+                                    "event_type",
+                                    "payload"
+                                ],
+                                "properties": {
+                                    "event_id": {
+                                        "type": "string"
+                                    },
+                                    "event_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "employee_onboarding",
+                                            "employee_status_update",
+                                            "salary_run"
+                                        ]
+                                    },
+                                    "payload": {
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Event accepted for processing"
+                    },
+                    "200": {
+                        "description": "Duplicate event — already processed"
+                    }
+                }
+            }
+        },
+        "/api/v1/wallets/{walletId}/transactions": {
+            "get": {
+                "tags": [
+                    "Transactions"
+                ],
+                "summary": "Get paginated transaction history for a wallet",
+                "operationId": "8cbe55ff26fba9b7942ff13b6afb91ff",
+                "parameters": [
+                    {
+                        "name": "walletId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated transaction list"
+                    }
+                }
+            }
+        },
+        "/api/v1/transfers": {
+            "post": {
+                "tags": [
+                    "Transfers"
+                ],
+                "summary": "Transfer funds between wallets",
+                "operationId": "ab55567560e28275078e7dd652ac595a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "from_wallet_id",
+                                    "to_wallet_id",
+                                    "amount"
+                                ],
+                                "properties": {
+                                    "from_wallet_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "to_wallet_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "amount": {
+                                        "type": "number",
+                                        "example": 500
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "SAR"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Transfer completed"
+                    },
+                    "422": {
+                        "description": "Insufficient balance or currency mismatch"
+                    }
+                }
+            }
+        },
+        "/api/v1/user/profile": {
+            "get": {
+                "tags": [
+                    "User — Profile"
+                ],
+                "summary": "Get own profile with linked employee",
+                "operationId": "53194ee7fa62fd3a7bb207cb07b713f7",
+                "responses": {
+                    "200": {
+                        "description": "User profile"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/wallets/{walletId}/transactions": {
+            "get": {
+                "tags": [
+                    "User — Transactions"
+                ],
+                "summary": "Get transaction history for own wallet",
+                "operationId": "264f407a39348c368d8f380f0e8dae6a",
+                "parameters": [
+                    {
+                        "name": "walletId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transaction list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/transfers": {
+            "post": {
+                "tags": [
+                    "User — Transfers"
+                ],
+                "summary": "Transfer funds between your own wallets",
+                "description": "Both wallets must belong to the authenticated user's employee profile.",
+                "operationId": "31c52e8958ea06f8da76de5b4a1878cc",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "from_wallet_id",
+                                    "to_wallet_id",
+                                    "amount"
+                                ],
+                                "properties": {
+                                    "from_wallet_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "to_wallet_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    },
+                                    "amount": {
+                                        "type": "number",
+                                        "example": 500
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "SAR"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Transfer completed"
+                    },
+                    "403": {
+                        "description": "Wallets not owned by you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/wallets": {
+            "get": {
+                "tags": [
+                    "User — Wallets"
+                ],
+                "summary": "Get wallet summary — all balances across currencies",
+                "operationId": "a9b4fd752a3bf478afd35f60eddcb316",
+                "responses": {
+                    "200": {
+                        "description": "Wallet summary with totals by currency"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/wallets/{id}": {
+            "get": {
+                "tags": [
+                    "User — Wallets"
+                ],
+                "summary": "Get a specific wallet — ownership verified",
+                "operationId": "c173c7f1585065bc5d16fa8b422af267",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Wallet detail"
+                    },
+                    "403": {
+                        "description": "Not your wallet"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/wallets/{walletId}/withdrawals": {
+            "post": {
+                "tags": [
+                    "User — Withdrawals"
+                ],
+                "summary": "Initiate a withdrawal from your wallet to your bank",
+                "operationId": "0e9a2b7fd9ff4168e440b049154be4ff",
+                "parameters": [
+                    {
+                        "name": "walletId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "amount",
+                                    "bank_account_details"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "number"
+                                    },
+                                    "currency": {
+                                        "type": "string"
+                                    },
+                                    "bank_account_details": {
+                                        "properties": {
+                                            "iban": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "bank_code": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Withdrawal initiated"
+                    },
+                    "403": {
+                        "description": "Wallet not owned by you"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/user/withdrawals/{id}": {
+            "get": {
+                "tags": [
+                    "User — Withdrawals"
+                ],
+                "summary": "Get withdrawal status (ownership verified)",
+                "operationId": "70dae85c9e2d6ebe2afbdb11fb6eb311",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Withdrawal details"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/employees/{employeeId}/wallets": {
+            "get": {
+                "tags": [
+                    "Wallets"
+                ],
+                "summary": "List all wallets for an employee",
+                "operationId": "ac774c7801544b427cbb6716b6a27d81",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of wallets"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Wallets"
+                ],
+                "summary": "Create a new wallet for an employee",
+                "operationId": "d2dd3566efd212bef03633544da682c5",
+                "parameters": [
+                    {
+                        "name": "employeeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "type",
+                                    "currency"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "salary",
+                                            "savings"
+                                        ]
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "SAR"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Wallet created"
+                    }
+                }
+            }
+        },
+        "/api/v1/wallets/{id}": {
+            "get": {
+                "tags": [
+                    "Wallets"
+                ],
+                "summary": "Get a specific wallet",
+                "operationId": "e6a3f459d02f56c7105c6d4c56c5755e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Wallet details"
+                    },
+                    "404": {
+                        "description": "Not found"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Admin — API Keys",
+            "description": "HMAC API key management for external integrations"
+        },
+        {
+            "name": "Admin — Users",
+            "description": "Admin user management"
+        },
+        {
+            "name": "Authentication",
+            "description": "Login, logout, and token management"
+        },
+        {
+            "name": "Bank Withdrawals",
+            "description": "Bank withdrawal endpoints"
+        },
+        {
+            "name": "Employees",
+            "description": "Employee management endpoints"
+        },
+        {
+            "name": "Health",
+            "description": "Service health check"
+        },
+        {
+            "name": "Payroll",
+            "description": "Payroll webhook ingestion endpoints"
+        },
+        {
+            "name": "Transactions",
+            "description": "Transaction history endpoints"
+        },
+        {
+            "name": "Transfers",
+            "description": "Wallet transfer endpoints"
+        },
+        {
+            "name": "User — Profile",
+            "description": "Authenticated user profile"
+        },
+        {
+            "name": "User — Transactions",
+            "description": "Authenticated user transaction history"
+        },
+        {
+            "name": "User — Transfers",
+            "description": "Transfer between own wallets"
+        },
+        {
+            "name": "User — Wallets",
+            "description": "Authenticated user wallet dashboard"
+        },
+        {
+            "name": "User — Withdrawals",
+            "description": "Initiate and track own withdrawals"
+        },
+        {
+            "name": "Wallets",
+            "description": "Wallet management endpoints"
+        }
+    ]
+}
